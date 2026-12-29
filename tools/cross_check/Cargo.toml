@@ -1,0 +1,11 @@
+# Prints what the Rust crate says. Only for tools/generate_corpus.py, not part of the package.
+[package]
+name = "cross-check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+zxcvbn = "=3.1.2"
+
+[workspace]

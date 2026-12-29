@@ -10,6 +10,13 @@ semantic versioning.
   gitignoring it) so `blood pkg fetch` works on a fresh
   checkout without generating a lockfile first.
 
+### Added
+
+- `tests/corpus_tests.blood`: 337 generated cases compared
+  with the Rust crate, and invariants. `tools/generate_corpus.py`
+  regenerates it with the small Rust program in
+  `tools/cross_check`.
+
 ### Fixed
 
 - Capitalisation feedback follows the Rust crate again: every
