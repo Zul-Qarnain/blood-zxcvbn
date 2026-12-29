@@ -372,23 +372,33 @@ test "feedback enums display text" {
 }
 
 test "feedback capitalisation suggestions match upstream" {
-    // Leading capital only: capitalisation suggestion.
+    // Expected strings are the output of the Rust crate 3.1.2.
+    // It only asks whether the first character is uppercase.
     assert feedback_text("Password")
         == "This is a top-10 common password. Add another word or two. Uncommon words are better. Capitalization doesn't help very much."
-    // All uppercase: all-uppercase suggestion, not the
-    // capitalisation one (upstream START_UPPER requires no
-    // other uppercase letter).
     assert feedback_text("PASSWORD")
-        == "This is a top-10 common password. Add another word or two. Uncommon words are better. All-uppercase is almost as easy to guess as all-lowercase."
-    // All uppercase with symbols/digits still counts as
-    // all-uppercase upstream (no lowercase letters). This
-    // token is itself a common-password dictionary entry.
+        == "This is a top-10 common password. Add another word or two. Uncommon words are better. Capitalization doesn't help very much."
     assert feedback_text("P@SSW0RD")
-        == "This is a very common password. Add another word or two. Uncommon words are better. All-uppercase is almost as easy to guess as all-lowercase."
-    // Leading capital plus another uppercase letter and
-    // lowercase letters: neither suggestion.
+        == "This is a very common password. Add another word or two. Uncommon words are better. Capitalization doesn't help very much."
     assert feedback_text("PaSSword")
+        == "This is a top-10 common password. Add another word or two. Uncommon words are better. Capitalization doesn't help very much."
+    // Not at the start: no suggestion about capitals.
+    assert feedback_text("pASSWORD")
         == "This is a top-10 common password. Add another word or two. Uncommon words are better."
+}
+
+test "dates may be separated by any Unicode white space" {
+    // Rust's regex `\s` is Unicode White_Space.
+    expect("11 20 91", 51101, 1)
+    expect("11\u{3000}20\u{3000}91", 51101, 1)
+    expect("16\u{a0}1\u{a0}2012", 29201, 1)
+}
+
+test "letters that have no lowercase are not folded" {
+    // The long s is not an s for Rust's to_lowercase, so this
+    // is not "loses" in l33t.
+    expect("7053\u{17f}", 100001, 1)
+    expect("mu\u{b5}", 1001, 0)
 }
 
 test "feedback display joins without trailing space" {

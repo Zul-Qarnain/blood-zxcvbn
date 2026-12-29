@@ -125,7 +125,7 @@ Rust crate; see NOTICE for attribution.
 
 - `blood check` — ok
 - `blood lint` — 0 findings
-- `blood test` — 25 tests, all passing, built from
+- `blood test` — 27 tests, all passing, built from
   Rust/Dropbox test vectors (weak and strong passwords,
   l33t, reversed words, spatial rows, repeats, sequences,
   dates, user-input penalty, empty input, Bangla-script
