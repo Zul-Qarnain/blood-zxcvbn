@@ -125,7 +125,7 @@ Rust crate; see NOTICE for attribution.
 
 - `blood check` — ok
 - `blood lint` — 0 findings
-- `blood test` — 27 tests, all passing, built from
+- `blood test` — 45 tests, all passing, built from
   Rust/Dropbox test vectors (weak and strong passwords,
   l33t, reversed words, spatial rows, repeats, sequences,
   dates, user-input penalty, empty input, Bangla-script
@@ -136,6 +136,16 @@ Rust crate; see NOTICE for attribution.
   user-input cases: **score, guess count, match sequence
   and feedback string agreed exactly on every case**
   (guesses_log10 differed by at most 5e-11, float noise).
+- `tests/corpus_tests.blood` holds 337 generated cases with
+  the answers of the Rust crate, in 18 groups, and checks
+  rules that must hold for every password. To regenerate it,
+  or to try others (needs python3 and cargo):
+
+  ```sh
+  python3 tools/generate_corpus.py
+  python3 tools/generate_corpus.py --seed 2 --each 100
+  ```
+
 - Example: `blood run zxcvbn.examples.score_passwords.main`
   scores eleven fake passwords and prints score, guesses,
   crack times, feedback and the match sequence.

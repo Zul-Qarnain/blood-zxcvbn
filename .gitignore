@@ -1,5 +1,6 @@
 # Blood build artifacts
 /target/
+/tools/cross_check/target/
 *.blood-cache/
 
 # Editor and OS noise
