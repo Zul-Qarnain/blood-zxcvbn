@@ -548,8 +548,6 @@ fn slice_codepoints(cps: Vec<u64>, start: u64, end: u64) -> Vec<u64> {
 fn fold_cp(cp: u64) -> u64 {
     if cp >= 65 && cp <= 90 { return cp + 32 }
     if cp == 304 { return 105 }
-    if cp == 181 { return 956 }
-    if cp == 383 { return 115 }
     if cp >= 192 && cp <= 214 { return cp + 32 }
     if cp >= 216 && cp <= 222 { return cp + 32 }
     if cp == 376 { return 255 }
@@ -560,7 +558,6 @@ fn fold_cp(cp: u64) -> u64 {
     if cp == 7838 { return 223 }
     if cp >= 913 && cp <= 929 { return cp + 32 }
     if cp >= 931 && cp <= 937 { return cp + 32 }
-    if cp == 962 { return 963 }
     if cp >= 1024 && cp <= 1039 { return cp + 80 }
     if cp >= 1040 && cp <= 1071 { return cp + 32 }
     if cp >= 1120 && cp <= 1152 && cp % 2 == 0 { return cp + 1 }
@@ -1504,11 +1501,17 @@ fn date_splits(len: u64) -> Vec<(u64, u64)> {
 }
 
 fn is_date_separator(cp: u64) -> bool {
-    // [\s/\\_.-] from the Rust regex; \s here is space, tab,
-    // newline, carriage return, form feed and vertical tab.
-    cp == 32 || cp == 9 || cp == 10 || cp == 13 || cp == 12
-        || cp == 11 || cp == 47 || cp == 92 || cp == 95
+    // [\s/\\_.-] from the Rust regex. Rust's \s is Unicode
+    // White_Space, so it includes the no-break space.
+    is_space_cp(cp) || cp == 47 || cp == 92 || cp == 95
         || cp == 46 || cp == 45
+}
+
+/// Unicode White_Space, as `\s` in the Rust regex crate.
+fn is_space_cp(cp: u64) -> bool {
+    cp >= 9 && cp <= 13 || cp == 32 || cp == 133 || cp == 160
+        || cp == 5760 || cp >= 8192 && cp <= 8202 || cp == 8232
+        || cp == 8233 || cp == 8239 || cp == 8287 || cp == 12288
 }
 
 fn date_matches(cps: Vec<u64>, ctx: Ctx, mut matches: Vec<Match>) {
@@ -2493,32 +2496,12 @@ fn dictionary_feedback(
     if token_cps.len() == 0 {
         return Feedback { warning: .None, suggestions: [] }
     }
-    // Upstream START_UPPER (^[A-Z][^A-Z]+$): a single leading
-    // capital and no other uppercase letter. ALL_UPPER
-    // (^[^a-z]+$ with a case change): no lowercase letter and
-    // at least one uppercase letter, so "PASSWORD" and
-    // "P@SSW0RD" get the all-uppercase suggestion, not the
-    // capitalisation one.
-    let rest_has_upper = false
-    let has_lower = false
-    let has_upper = false
-    for i in 0..token_cps.len() {
-        if is_lower_cp(token_cps[i]) { has_lower = true }
-        if is_upper_cp(token_cps[i]) {
-            has_upper = true
-            if i > 0 { rest_has_upper = true }
-        }
-    }
-    let start_upper = token_cps.len() >= 2
-        && is_upper_cp(token_cps[0])
-        && !rest_has_upper
-    let all_upper = has_upper && !has_lower
-    if start_upper {
+    // The Rust crate asks first whether the first character is
+    // uppercase, and nothing about the others. So "PASSWORD"
+    // gets the capitalisation suggestion there, and its branch
+    // for all-uppercase tokens is never reached.
+    if is_upper_cp(token_cps[0]) {
         suggestions.push(.CapitalizationDoesntHelpVeryMuch)
-    } else if all_upper {
-        suggestions.push(
-            .AllUppercaseIsAlmostAsEasyToGuessAsAllLowercase,
-        )
     }
     if pattern.reversed && token_cps.len() >= 4 {
         suggestions.push(.ReversedWordsArentMuchHarderToGuess)
