@@ -6,6 +6,8 @@ semantic versioning.
 
 ## [Unreleased]
 
+- Document the yearly `REFERENCE_YEAR` review and Rust vector check.
+
 - Commit the empty-dependency `package.lock` (and stop
   gitignoring it) so `blood pkg fetch` works on a fresh
   checkout without generating a lockfile first.

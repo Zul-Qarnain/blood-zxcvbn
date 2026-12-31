@@ -31,6 +31,11 @@ but it is not required to open or merge a pull request.
   bump is its own PR with the full suite green. Do not add
   capabilities to read the clock or anything else; the
   reference year is a parameter on purpose.
+- **Review the reference year each January.** The maintainer
+  updates `REFERENCE_YEAR` to the new UTC year and checks the
+  current-year and explicit-year date-scoring tests against the
+  Rust vectors. Keep `zxcvbn_with_reference_year` documented for
+  callers that can supply the current year themselves.
 - **Attribution stays.** Rust zxcvbn (Joshua Holmer) and
   Dropbox zxcvbn (Dan Wheeler and Dropbox, Inc.) are
   credited in NOTICE and the README; keep it that way.
