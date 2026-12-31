@@ -1,5 +1,7 @@
 # zxcvbn for Blood
 
+[![BloodPkg](https://bloodpkg.org/badge/zul-qarnain/blood-zxcvbn.svg)](https://bloodpkg.org/pkg/zul-qarnain/blood-zxcvbn/)
+
 Password strength estimation for [Blood](https://blood.supply),
 ported from the Rust crate
 [`zxcvbn`](https://crates.io/crates/zxcvbn) 3.1.2, which is
